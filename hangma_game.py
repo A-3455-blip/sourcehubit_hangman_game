@@ -3,65 +3,63 @@ import os
 import time 
 import string
 import sys
+import textwrap
 
-#it is word list for project where string/word is there
-words_for_task=['hello','akarsh','adarsh','aruna','dinesh','pushpavathi']
+# Word list for the game
+words_for_task = ['hello', 'akarsh', 'adarsh', 'aruna', 'dinesh', 'pushpavathi']
 
-
-#root code which run the project
 def main():
-        print( """ This is a hangman game 
+    print(textwrap.dedent("""
+        This is a Hangman Game!
                 +---+
                 |   |
                 O   |
-                /|\\ |
-                / \\ |
-                        |
-                ========= """
+               /|\\  |
+               / \\  |
+                    |
+        ============
         
-                "You have maximum of 6 chance with only 30 seconds time......"
-                """ Lets Starts the Game """
-                "All the best.......")
-        #selecting random words
-        #assigning random words & finding lenght for task
-        selected_words=random.choice(words_for_task)
-        number=len(selected_words)
-        #hint showing
-        hint_indices = random.sample(range(1, number - 1), 2)  # avoid first/last letter
-        hint_word = [letter if idx in hint_indices else "_" for idx, letter in enumerate(selected_words)]
-        print("Hint:", " ".join(hint_word))
+        You have a maximum of 6 chances and 30 seconds to guess the word.
+        Let's start the game!
+        All the best!
+    """))
 
-        chance=5
-        time_out=time.perf_counter()+20
-        #setting or checking the answer
-        while chance!=0:
-                if time.perf_counter() >= time_out:
-                        print("Time is over... ")
-                        sys.exit()
-                else:              
-                        answer = input().strip().lower()
+    selected_word = random.choice(words_for_task)
+    word_length = len(selected_word)
 
-                        #checking if user enter enough input
+    # Give a hint
+    hint_indices = random.sample(range(1, word_length - 1), 2)  # exclude first & last
+    hint_word = [char if idx in hint_indices else "_" for idx, char in enumerate(selected_word)]
+    print("Hint:", " ".join(hint_word))
 
-                        if answer.lower()!=selected_words.lower():
-                                print("answer is not correct")
+    max_chances = 6
+    timeout = time.perf_counter() + 30
 
-                        else:
-                                print("Congragulations!.......You're answer is correct")
-                                sys.exit()
-                                break
-                                #seting chance as 5
-                chance-=1   
-                remaining = int(time_out - time.perf_counter())
-                print(f"You have {remaining} seconds left")
+    try:
+        while max_chances > 0:
+            remaining_time = int(timeout - time.perf_counter())
+            if remaining_time <= 0:
+                print("⏰ Time is over! Game ended.")
+                sys.exit()
 
+            print(f"\n⏳ You have {remaining_time} seconds and {max_chances} attempts left.")
+            answer = input("Your guess: ").strip().lower()
 
-        if chance==0:
-                print("you have entered maximum chance....")
+            if not answer:
+                print("⚠️ Please enter a word.")
+                continue
+
+            if answer == selected_word:
+                print("🎉 Congratulations! Your answer is correct.")
+                sys.exit()
+            else:
+                print("❌ Incorrect guess.")
+                max_chances -= 1
+
+        print(f"\n❌ You've used all chances. The correct word was '{selected_word}'.")
+
+    except KeyboardInterrupt:
+        print("\n🚪 Game exited by user.")
+        sys.exit()
 
 main()
-
-
-
-
-
